@@ -156,6 +156,15 @@ struct ParsedArticle {
     image_urls_json: Option<String>,
 }
 
+pub(crate) fn entry_publish_date(entry: &feed_rs::model::Entry) -> String {
+    entry
+        .published
+        .as_ref()
+        .or(entry.updated.as_ref())
+        .map(|dt| dt.timestamp().strftime("%Y-%m-%dT%H:%M:%S%.f%:z").to_string())
+        .unwrap_or_else(|| Utc::now().to_rfc3339())
+}
+
 /// Map a parsed feed entry to article fields. Returns `None` for entries
 /// without a link, since the URL is the deduplication key.
 fn entry_to_article(
@@ -189,11 +198,7 @@ fn entry_to_article(
                 .and_then(|c| c.body.clone())
         });
 
-    let publish_date = entry
-        .published
-        .or(entry.updated)
-        .map(|dt| dt.to_rfc3339())
-        .unwrap_or_else(|| Utc::now().to_rfc3339());
+    let publish_date = entry_publish_date(entry);
 
     let category = classify_article(source_tag, &title, body_text.as_deref());
 
@@ -505,5 +510,13 @@ mod tests {
             .body_text
             .as_deref()
             .is_some_and(|b| b.contains("Admins should apply the update.")));
+    }
+
+    #[test]
+    fn feed_dates_are_normalized_to_utc() {
+        let fixture = include_str!("../../tests/fixtures/sample_atom.xml")
+            .replace("2026-10-08T12:00:00Z", "2026-10-08T14:30:00+02:30");
+        let articles = parse_fixture(fixture.as_bytes(), ArticleCategory::General);
+        assert_eq!(articles[0].publish_date, "2026-10-08T12:00:00+00:00");
     }
 }

@@ -433,8 +433,7 @@ fn build_chat_completions_body(
                 "role": "user",
                 "content": article_text
             }
-        ],
-        "temperature": 0.3
+        ]
     });
 
     if let Some(m) = model {
@@ -542,7 +541,18 @@ fn validate_endpoint_security(endpoint: &str) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::validate_endpoint_security;
+    use super::{build_chat_completions_body, validate_endpoint_security};
+
+    #[test]
+    fn chat_body_uses_provider_sampling_defaults() {
+        for model in [Some("gpt-6-luna"), None] {
+            let body = build_chat_completions_body("test article", model);
+            assert!(body.get("temperature").is_none());
+            assert!(body.get("reasoning_effort").is_none());
+            assert_eq!(body["messages"][1]["content"], "test article");
+            assert_eq!(body.get("model").and_then(|value| value.as_str()), model);
+        }
+    }
 
     #[test]
     fn accepts_https() {
