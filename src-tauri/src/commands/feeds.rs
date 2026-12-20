@@ -356,11 +356,7 @@ pub async fn feeds_refresh(
                         .map(|s| s.content.clone())
                         .or_else(|| entry.content.as_ref().and_then(|c| c.body.clone()));
 
-                    let publish_date = entry
-                        .published
-                        .or(entry.updated)
-                        .map(|dt| dt.to_rfc3339())
-                        .unwrap_or_else(|| chrono::Utc::now().to_rfc3339());
+                    let publish_date = feed_service::entry_publish_date(&entry);
 
                     let category =
                         feed_service::classify_article(&source_tag, &title, body_text.as_deref());

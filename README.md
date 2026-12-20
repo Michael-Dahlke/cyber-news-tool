@@ -34,6 +34,7 @@ Keyword search across all aggregated articles with date-range filtering, BM25 re
 
 ### AI-Powered KQL Generator
 Generate KQL detection queries from article content using any OpenAI-compatible LLM service (Azure OpenAI, OpenAI, Ollama, LM Studio). Queries are formatted for Microsoft Sentinel and Defender XDR with one-click copy to clipboard.
+Sampling and reasoning settings use the model provider's defaults.
 
 > Every AI call requires explicit user confirmation before any data is sent — no background or automatic AI requests.
 
